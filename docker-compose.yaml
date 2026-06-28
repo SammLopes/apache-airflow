@@ -1,23 +1,106 @@
+# --- 1. MOLDE APENAS PARA VARIÁVEIS DE AMBIENTE ---
+x-airflow-common-env: &airflow-common-env
+  AIRFLOW__CORE__EXECUTOR: "LocalExecutor"
+  AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: "postgresql+psycopg2://airflow:airflow@postgres_dw/airflow"
+  AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+  _PIP_ADDITIONAL_REQUIREMENTS: "apache-airflow-providers-microsoft-mssql"
+
+# --- 2. MOLDE GERAL DO AIRFLOW ---
+x-airflow-common: &airflow-common
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: apache/airflow:2.9.2
+  environment: *airflow-common-env # Puxa o molde de ambiente aqui
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./logs:/opt/airflow/logs
+    - ./plugins:/opt/airflow/plugins
+  depends_on:
+    postgres_dw:
+      condition: service_healthy
+  networks:
+    - app_network
+
 services:
+  # --- OLTP SOURCE: SQL Server 2025 ---
   db:
     image: mcr.microsoft.com/mssql/server:2025-latest
     container_name: sql_server_db
-    user: root  # <--- Adiciona esta linha aqui
     restart: always
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_SA_PASSWORD: "YourStrongPassword123!"
-      MSSQL_MEMORY_LIMIT_MB: "1024" # Mantém para garantir
+      MSSQL_PID: "Developer"
     ports:
       - "1433:1433"
     volumes:
-      - mssql_data:/var/opt/mssql/data
+      - mssql_data:/var/opt/mssql
+      - ./backup:/var/opt/mssql/backup
+      - ./scripts:/usr/src/scripts
     networks:
       - app_network
+    entrypoint: /bin/bash /usr/src/scripts/entrypoint.sh
 
+  # --- DATA WAREHOUSE: PostgreSQL 15 ---
+  postgres_dw:
+    image: postgres:15
+    container_name: postgres_dw
+    restart: always
+    environment:
+      POSTGRES_USER: "airflow"
+      POSTGRES_PASSWORD: "airflow"
+      POSTGRES_DB: "airflow"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow"]
+      interval: 10s
+      retries: 5
+      start_period: 5s
+
+  # --- AIRFLOW: Inicializador ---
+  airflow-init:
+    <<: *airflow-common
+    container_name: airflow_init
+    command: version
+    environment:
+      <<: *airflow-common-env # Mescla o molde de ambiente corretamente!
+      _AIRFLOW_DB_UPGRADE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: "admin"
+      _AIRFLOW_WWW_USER_PASSWORD: "admin"
+    depends_on:
+      postgres_dw:
+        condition: service_healthy
+
+  # --- AIRFLOW: Webserver ---
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: airflow_webserver
+    command: webserver
+    ports:
+      - "8080:8080"
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+
+  # --- AIRFLOW: Scheduler ---
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: airflow_scheduler
+    command: scheduler
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
 
 volumes:
   mssql_data:
+  postgres_data:
 
 networks:
   app_network:
