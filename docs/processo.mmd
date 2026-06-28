@@ -1,0 +1,39 @@
+graph LR
+    %% Fontes de Dados
+    subgraph Sources [Fontes de Dados]
+        direction TB
+        DB[(SQL Server - OLTP)]
+        CSV[("dim_tempo.csv")]
+    end
+
+    %% Airflow (Processamento)
+    subgraph Airflow [Orquestração - Apache Airflow]
+        direction TB
+        T1(Ingestão Incremental<br/>'Watermarking')
+        T2(Transformação<br/>'Limpeza/Dedup')
+        T3(Carga Gold<br/>'Star Schema')
+        T4(Carga DimTempo)
+    end
+
+    %% PostgreSQL (DW)
+    subgraph DW [Data Warehouse - PostgreSQL]
+        direction TB
+        Bronze[("Schema Bronze<br/>(Raw Data)")]
+        Silver[("Schema Silver<br/>(Cleansed Data)")]
+        Gold[("Schema Gold<br/>(Star Schema)")]
+    end
+
+    %% Fluxo de Dados de Vendas
+    DB -- "Extração (ModifiedDate > LastRun)" --> T1
+    T1 -- "Insert Bruto (Delta)" --> Bronze
+    Bronze -- "Validação/Tratamento" --> T2
+    T2 -- "Upsert/Padronização" --> Silver
+    Silver -- "Upsert Dim / Append Fato" --> T3
+    T3 --> Gold
+
+    %% Fluxo de Dados da Dimensão Tempo
+    CSV -- "Carga Estática" --> T4
+    T4 --> Gold
+
+    %% Relacionamento final
+    Gold --> Indicadores["Indicadores de Negócio<br/>(KPIs)"]
