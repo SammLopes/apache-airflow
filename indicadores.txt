@@ -1,0 +1,10 @@
+1 - Faturamento Total
+2 - Custo Total
+3 - Lucro Total
+4 - Margem de Lucro %
+5 - Faturamento Ano Anterior
+6 - Crescimento YoY %
+7 - Total de Pedidos
+8 - Ticket Médio
+9 - Quantidade de Itens Vendidos
+10 - Clientes Ativo

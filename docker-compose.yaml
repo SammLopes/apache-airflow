@@ -1,0 +1,24 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: sql_server_db
+    user: root  # <--- Adiciona esta linha aqui
+    restart: always
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourStrongPassword123!"
+      MSSQL_MEMORY_LIMIT_MB: "1024" # Mantém para garantir
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql/data
+    networks:
+      - app_network
+
+
+volumes:
+  mssql_data:
+
+networks:
+  app_network:
+    driver: bridge
