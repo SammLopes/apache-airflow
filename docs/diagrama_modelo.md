@@ -25,6 +25,11 @@ erDiagram
         VARCHAR email
         VARCHAR genero
         DATE data_nascimento
+        VARCHAR endereco
+        VARCHAR cidade
+        VARCHAR estado
+        VARCHAR pais
+        VARCHAR codigo_postal
     }
 
     dim_tempo {
@@ -83,7 +88,7 @@ erDiagram
 *   **`fato_vendas`**: Contém os fatos e métricas transacionais das vendas efetuadas pela internet. A granularidade do registro é de **linha de item de pedido** (`numero_pedido` + `linha_pedido`).
 
 ### Tabelas de Dimensão
-*   **`dim_cliente`**: Armazena as informações descritivas dos clientes (nome completo unificado, e-mail, gênero e data de nascimento).
+*   **`dim_cliente`**: Armazena as informações descritivas dos clientes (nome completo unificado, e-mail, gênero, data de nascimento e endereço residencial completo: logradouro, cidade, estado, país e código postal).
 *   **`dim_tempo`**: Dimensão de calendário com chaves numéricas, datas completas e divisões em dia, mês, trimestre e ano para habilitar análises temporais históricas (ex: comparações YoY).
 *   **`dim_produto`**: Contém os dados dos produtos vendidos. Pode ser enriquecida usando as tabelas de subcategoria e categoria.
 *   **`dim_subcategoria_produto`**: Subcategorias de produtos (ex: "Mountain Bikes", "Road Bikes").

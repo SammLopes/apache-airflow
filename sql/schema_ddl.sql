@@ -11,20 +11,196 @@ CREATE SCHEMA IF NOT EXISTS gold;
 -------------------------------------------------------------
 -- 2. Camada Bronze (Tabelas Cruas - Importação Direta dos CSVs)
 -------------------------------------------------------------
-DROP TABLE IF EXISTS bronze.fato_vendas;
-DROP TABLE IF EXISTS bronze.dim_territorio_vendas;
-DROP TABLE IF EXISTS bronze.dim_produto;
-DROP TABLE IF EXISTS bronze.dim_subcategoria_produto;
-DROP TABLE IF EXISTS bronze.dim_categoria_produto;
+DROP TABLE IF EXISTS bronze.customer;
+DROP TABLE IF EXISTS bronze.person;
+DROP TABLE IF EXISTS bronze.emailaddress;
+DROP TABLE IF EXISTS bronze.businessentityaddress;
+DROP TABLE IF EXISTS bronze.address;
+DROP TABLE IF EXISTS bronze.stateprovince;
+DROP TABLE IF EXISTS bronze.countryregion;
+DROP TABLE IF EXISTS bronze.vpersondemographics;
+DROP TABLE IF EXISTS bronze.product;
+DROP TABLE IF EXISTS bronze.productsubcategory;
+DROP TABLE IF EXISTS bronze.productcategory;
+DROP TABLE IF EXISTS bronze.salesorderheader;
+DROP TABLE IF EXISTS bronze.salesorderdetail;
+DROP TABLE IF EXISTS bronze.salesterritory;
 DROP TABLE IF EXISTS bronze.dim_tempo;
-DROP TABLE IF EXISTS bronze.dim_cliente;
 
-CREATE TABLE bronze.dim_cliente (
-    id_cliente VARCHAR(255),
-    nome_cliente VARCHAR(255),
-    email VARCHAR(255),
-    genero VARCHAR(255),
-    data_nascimento VARCHAR(255)
+CREATE TABLE bronze.customer (
+    customer_id VARCHAR(255),
+    person_id VARCHAR(255),
+    store_id VARCHAR(255),
+    territory_id VARCHAR(255),
+    account_number VARCHAR(255),
+    rowguid VARCHAR(255),
+    modified_date VARCHAR(255)
+);
+
+CREATE TABLE bronze.person (
+    business_entity_id VARCHAR(255),
+    person_type VARCHAR(255),
+    name_style VARCHAR(255),
+    title VARCHAR(255),
+    first_name VARCHAR(255),
+    middle_name VARCHAR(255),
+    last_name VARCHAR(255),
+    suffix VARCHAR(255),
+    email_promotion VARCHAR(255),
+    additional_contact_info TEXT,
+    demographics TEXT,
+    rowguid VARCHAR(255),
+    modified_date VARCHAR(255)
+);
+
+CREATE TABLE bronze.emailaddress (
+    business_entity_id VARCHAR(255),
+    email_address_id VARCHAR(255),
+    email_address VARCHAR(255),
+    rowguid VARCHAR(255),
+    modified_date VARCHAR(255)
+);
+
+CREATE TABLE bronze.businessentityaddress (
+    business_entity_id VARCHAR(255),
+    address_id VARCHAR(255),
+    address_type_id VARCHAR(255),
+    rowguid VARCHAR(255),
+    modified_date VARCHAR(255)
+);
+
+CREATE TABLE bronze.address (
+    address_id VARCHAR(255),
+    address_line1 VARCHAR(255),
+    address_line2 VARCHAR(255),
+    city VARCHAR(255),
+    state_province_id VARCHAR(255),
+    postal_code VARCHAR(255),
+    spatial_location VARCHAR(255),
+    rowguid VARCHAR(255),
+    modified_date VARCHAR(255)
+);
+
+CREATE TABLE bronze.stateprovince (
+    state_province_id VARCHAR(255),
+    state_province_code VARCHAR(255),
+    country_region_code VARCHAR(255),
+    is_only_state_province_flag VARCHAR(255),
+    name VARCHAR(255),
+    territory_id VARCHAR(255),
+    rowguid VARCHAR(255),
+    modified_date VARCHAR(255)
+);
+
+CREATE TABLE bronze.countryregion (
+    country_region_code VARCHAR(255),
+    name VARCHAR(255),
+    modified_date VARCHAR(255)
+);
+
+CREATE TABLE bronze.vpersondemographics (
+    business_entity_id VARCHAR(255),
+    birth_date VARCHAR(255),
+    gender VARCHAR(255)
+);
+
+CREATE TABLE bronze.product (
+    product_id VARCHAR(255),
+    name VARCHAR(255),
+    product_number VARCHAR(255),
+    make_flag VARCHAR(255),
+    finished_goods_flag VARCHAR(255),
+    color VARCHAR(255),
+    safety_stock_level VARCHAR(255),
+    reorder_point VARCHAR(255),
+    standard_cost VARCHAR(255),
+    list_price VARCHAR(255),
+    size VARCHAR(255),
+    size_unit_measure_code VARCHAR(255),
+    weight_unit_measure_code VARCHAR(255),
+    weight VARCHAR(255),
+    days_to_manufacture VARCHAR(255),
+    product_line VARCHAR(255),
+    class VARCHAR(255),
+    style VARCHAR(255),
+    product_subcategory_id VARCHAR(255),
+    product_model_id VARCHAR(255),
+    sell_start_date VARCHAR(255),
+    sell_end_date VARCHAR(255),
+    discontinued_date VARCHAR(255),
+    rowguid VARCHAR(255),
+    modified_date VARCHAR(255)
+);
+
+CREATE TABLE bronze.productsubcategory (
+    product_subcategory_id VARCHAR(255),
+    product_category_id VARCHAR(255),
+    name VARCHAR(255),
+    rowguid VARCHAR(255),
+    modified_date VARCHAR(255)
+);
+
+CREATE TABLE bronze.productcategory (
+    product_category_id VARCHAR(255),
+    name VARCHAR(255),
+    rowguid VARCHAR(255),
+    modified_date VARCHAR(255)
+);
+
+CREATE TABLE bronze.salesorderheader (
+    sales_order_id VARCHAR(255),
+    revision_number VARCHAR(255),
+    order_date VARCHAR(255),
+    due_date VARCHAR(255),
+    ship_date VARCHAR(255),
+    status VARCHAR(255),
+    online_order_flag VARCHAR(255),
+    sales_order_number VARCHAR(255),
+    purchase_order_number VARCHAR(255),
+    account_number VARCHAR(255),
+    customer_id VARCHAR(255),
+    sales_person_id VARCHAR(255),
+    territory_id VARCHAR(255),
+    bill_to_address_id VARCHAR(255),
+    ship_to_address_id VARCHAR(255),
+    ship_method_id VARCHAR(255),
+    credit_card_id VARCHAR(255),
+    credit_card_approval_code VARCHAR(255),
+    currency_rate_id VARCHAR(255),
+    sub_total VARCHAR(255),
+    tax_amt VARCHAR(255),
+    freight VARCHAR(255),
+    total_due VARCHAR(255),
+    comment VARCHAR(255),
+    rowguid VARCHAR(255),
+    modified_date VARCHAR(255)
+);
+
+CREATE TABLE bronze.salesorderdetail (
+    sales_order_id VARCHAR(255),
+    sales_order_detail_id VARCHAR(255),
+    carrier_tracking_number VARCHAR(255),
+    order_qty VARCHAR(255),
+    product_id VARCHAR(255),
+    special_offer_id VARCHAR(255),
+    unit_price VARCHAR(255),
+    unit_price_discount VARCHAR(255),
+    line_total VARCHAR(255),
+    rowguid VARCHAR(255),
+    modified_date VARCHAR(255)
+);
+
+CREATE TABLE bronze.salesterritory (
+    territory_id VARCHAR(255),
+    name VARCHAR(255),
+    country_region_code VARCHAR(255),
+    "group" VARCHAR(255),
+    sales_ytd VARCHAR(255),
+    sales_last_year VARCHAR(255),
+    cost_ytd VARCHAR(255),
+    cost_last_year VARCHAR(255),
+    rowguid VARCHAR(255),
+    modified_date VARCHAR(255)
 );
 
 CREATE TABLE bronze.dim_tempo (
@@ -36,47 +212,6 @@ CREATE TABLE bronze.dim_tempo (
     nome_mes VARCHAR(255),
     trimestre VARCHAR(255),
     ano VARCHAR(255)
-);
-
-CREATE TABLE bronze.dim_produto (
-    id_produto VARCHAR(255),
-    id_subcategoria VARCHAR(255),
-    nome_produto VARCHAR(255),
-    custo_padrao VARCHAR(255),
-    cor VARCHAR(255),
-    preco_lista VARCHAR(255),
-    tamanho VARCHAR(255)
-);
-
-CREATE TABLE bronze.dim_subcategoria_produto (
-    id_subcategoria VARCHAR(255),
-    nome_subcategoria VARCHAR(255),
-    id_categoria VARCHAR(255)
-);
-
-CREATE TABLE bronze.dim_categoria_produto (
-    id_categoria VARCHAR(255),
-    nome_categoria VARCHAR(255)
-);
-
-CREATE TABLE bronze.dim_territorio_vendas (
-    id_territorio VARCHAR(255),
-    regiao_territorio VARCHAR(255),
-    pais_territorio VARCHAR(255),
-    grupo_territorio VARCHAR(255)
-);
-
-CREATE TABLE bronze.fato_vendas (
-    id_produto VARCHAR(255),
-    id_cliente VARCHAR(255),
-    id_tempo VARCHAR(255),
-    id_territorio VARCHAR(255),
-    numero_pedido VARCHAR(255),
-    linha_pedido VARCHAR(255),
-    quantidade VARCHAR(255),
-    preco_unitario VARCHAR(255),
-    custo_total_produto VARCHAR(255),
-    valor_venda VARCHAR(255)
 );
 
 -------------------------------------------------------------
@@ -95,7 +230,12 @@ CREATE TABLE silver.dim_cliente (
     nome_cliente VARCHAR(150),
     email VARCHAR(100),
     genero CHAR(1),
-    data_nascimento DATE
+    data_nascimento DATE,
+    endereco VARCHAR(100),
+    cidade VARCHAR(50),
+    estado VARCHAR(50),
+    pais VARCHAR(50),
+    codigo_postal VARCHAR(20)
 );
 
 CREATE TABLE silver.dim_tempo (
@@ -166,7 +306,12 @@ CREATE TABLE gold.dim_cliente (
     nome_cliente VARCHAR(150) NOT NULL,
     email VARCHAR(100),
     genero CHAR(1),
-    data_nascimento DATE
+    data_nascimento DATE,
+    endereco VARCHAR(100),
+    cidade VARCHAR(50),
+    estado VARCHAR(50),
+    pais VARCHAR(50),
+    codigo_postal VARCHAR(20)
 );
 
 CREATE TABLE gold.dim_tempo (
