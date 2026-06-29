@@ -30,6 +30,7 @@ def save_df_to_postgres(df, table_name):
 # Tarefas de Carga das Dimensões e Fato
 def load_dim_tempo():
     import pandas as pd
+    import numpy as np
     
     print("Iniciando a carga de dim_tempo a partir do CSV...")
     df = pd.read_csv('/opt/airflow/dags/prata/dim_tempo.csv')
@@ -52,8 +53,38 @@ def load_dim_tempo():
     df['mes'] = df['mes'].astype(int)
     df['trimestre'] = df['trimestre'].astype(int)
     df['ano'] = df['ano'].astype(int)
+
+    # Gerar datas adicionais para o ano de 2023 dinamicamente
+    print("Gerando datas adicionais para o ano de 2023...")
+    dates_2023 = pd.date_range(start='2023-01-01', end='2023-12-31')
+    df_2023 = pd.DataFrame()
+    df_2023['data'] = dates_2023.date
+    df_2023['id_tempo'] = dates_2023.strftime('%Y%m%d').astype(int)
+    df_2023['dia'] = dates_2023.day
     
-    save_df_to_postgres(df, 'silver.dim_tempo')
+    dia_map_pt = {
+        0: 'Segunda-feira', 1: 'Terça-feira', 2: 'Quarta-feira',
+        3: 'Quinta-feira', 4: 'Sexta-feira', 5: 'Sábado', 6: 'Domingo'
+    }
+    df_2023['nome_dia'] = dates_2023.weekday.map(dia_map_pt)
+    df_2023['mes'] = dates_2023.month
+    
+    mes_map_pt = {
+        1: 'Janeiro', 2: 'Fevereiro', 3: 'Março', 4: 'Abril',
+        5: 'Maio', 6: 'Junho', 7: 'Julho', 8: 'Agosto',
+        9: 'Setembro', 10: 'Outubro', 11: 'Novembro', 12: 'Dezembro'
+    }
+    df_2023['nome_mes'] = dates_2023.month.map(mes_map_pt)
+    df_2023['trimestre'] = dates_2023.quarter
+    df_2023['ano'] = 2023
+    
+    df_2023 = df_2023[['id_tempo', 'data', 'dia', 'nome_dia', 'mes', 'nome_mes', 'trimestre', 'ano']]
+    
+    # Concatenar CSV com o ano de 2023
+    df_final = pd.concat([df, df_2023], ignore_index=True)
+    df_final = df_final.replace({np.nan: None})
+    
+    save_df_to_postgres(df_final, 'silver.dim_tempo')
 
 def load_dim_cliente():
     import pandas as pd
