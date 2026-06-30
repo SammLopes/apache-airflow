@@ -1,5 +1,6 @@
 from airflow import DAG
 from airflow.operators.python import PythonOperator
+from airflow.operators.trigger_dagrun import TriggerDagRunOperator
 from datetime import datetime
 
 # Funções auxiliares de leitura e gravação
@@ -48,40 +49,40 @@ def load_dim_tempo():
     df['nome_mes'] = df['nome_mes'].map(mes_map)
     
     df['id_tempo'] = df['id_tempo'].astype(int)
-    df['data'] = pd.to_datetime(df['data']).dt.date
+    df['data'] = pd.to_datetime(df['data'], errors='coerce', format='mixed').dt.date
     df['dia'] = df['dia'].astype(int)
     df['mes'] = df['mes'].astype(int)
     df['trimestre'] = df['trimestre'].astype(int)
     df['ano'] = df['ano'].astype(int)
 
-    # Gerar datas adicionais para o ano de 2023 dinamicamente
-    print("Gerando datas adicionais para o ano de 2023...")
-    dates_2023 = pd.date_range(start='2023-01-01', end='2023-12-31')
-    df_2023 = pd.DataFrame()
-    df_2023['data'] = dates_2023.date
-    df_2023['id_tempo'] = dates_2023.strftime('%Y%m%d').astype(int)
-    df_2023['dia'] = dates_2023.day
+    # Gerar datas adicionais para os anos de 2020 a 2030 dinamicamente
+    print("Gerando datas adicionais para os anos de 2020 a 2030...")
+    dates_ext = pd.date_range(start='2020-01-01', end='2030-12-31')
+    df_ext = pd.DataFrame()
+    df_ext['data'] = dates_ext.date
+    df_ext['id_tempo'] = dates_ext.strftime('%Y%m%d').astype(int)
+    df_ext['dia'] = dates_ext.day
     
     dia_map_pt = {
         0: 'Segunda-feira', 1: 'Terça-feira', 2: 'Quarta-feira',
         3: 'Quinta-feira', 4: 'Sexta-feira', 5: 'Sábado', 6: 'Domingo'
     }
-    df_2023['nome_dia'] = dates_2023.weekday.map(dia_map_pt)
-    df_2023['mes'] = dates_2023.month
+    df_ext['nome_dia'] = dates_ext.weekday.map(dia_map_pt)
+    df_ext['mes'] = dates_ext.month
     
     mes_map_pt = {
         1: 'Janeiro', 2: 'Fevereiro', 3: 'Março', 4: 'Abril',
         5: 'Maio', 6: 'Junho', 7: 'Julho', 8: 'Agosto',
         9: 'Setembro', 10: 'Outubro', 11: 'Novembro', 12: 'Dezembro'
     }
-    df_2023['nome_mes'] = dates_2023.month.map(mes_map_pt)
-    df_2023['trimestre'] = dates_2023.quarter
-    df_2023['ano'] = 2023
+    df_ext['nome_mes'] = dates_ext.month.map(mes_map_pt)
+    df_ext['trimestre'] = dates_ext.quarter
+    df_ext['ano'] = dates_ext.year
     
-    df_2023 = df_2023[['id_tempo', 'data', 'dia', 'nome_dia', 'mes', 'nome_mes', 'trimestre', 'ano']]
+    df_ext = df_ext[['id_tempo', 'data', 'dia', 'nome_dia', 'mes', 'nome_mes', 'trimestre', 'ano']]
     
-    # Concatenar CSV com o ano de 2023
-    df_final = pd.concat([df, df_2023], ignore_index=True)
+    # Concatenar CSV com os anos estendidos
+    df_final = pd.concat([df, df_ext], ignore_index=True)
     df_final = df_final.replace({np.nan: None})
     
     save_df_to_postgres(df_final, 'silver.dim_tempo')
@@ -126,7 +127,7 @@ def load_dim_cliente():
     df_final['email'] = df['email_address']
     # Tratando gênero com função robusta
     df_final['genero'] = df['gender'].apply(lambda x: str(x)[0].upper() if pd.notnull(x) and str(x) != 'None' and str(x) != '' else None)
-    df_final['data_nascimento'] = pd.to_datetime(df['birth_date'], errors='coerce').dt.date
+    df_final['data_nascimento'] = pd.to_datetime(df['birth_date'], errors='coerce', format='mixed').dt.date
     df_final['endereco'] = df['address_line1']
     df_final['cidade'] = df['city']
     df_final['estado'] = df['name']
@@ -205,7 +206,7 @@ def load_fato_vendas():
     df_final = pd.DataFrame()
     df_final['id_produto'] = df['product_id'].astype(int)
     df_final['id_cliente'] = df['customer_id'].astype(int)
-    df_final['id_tempo'] = pd.to_datetime(df['order_date']).dt.strftime('%Y%m%d').astype(int)
+    df_final['id_tempo'] = pd.to_datetime(df['order_date'], format='mixed').dt.strftime('%Y%m%d').astype(int)
     df_final['id_territorio'] = df['territory_id'].astype(int)
     df_final['numero_pedido'] = df['sales_order_number']
     df_final['linha_pedido'] = df['sales_order_detail_id'].astype(int)
@@ -271,3 +272,12 @@ with DAG(
     
     # A Fato Vendas precisa de todas as dimensões carregadas
     [task_tempo, task_cliente, task_territorio, task_produto] >> task_fato
+
+    # Gatilho automático para a camada Gold
+    trigger_gold = TriggerDagRunOperator(
+        task_id='trigger_gold_load',
+        trigger_dag_id='gold_load',
+        wait_for_completion=False
+    )
+
+    task_fato >> trigger_gold

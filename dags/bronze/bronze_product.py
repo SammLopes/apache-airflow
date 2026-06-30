@@ -1,6 +1,6 @@
 from airflow import DAG
 from airflow.operators.python import PythonOperator
-from datetime import datetime
+from datetime import datetime, timedelta
 
 # Estrutura reutilizável para ingestão de tabelas Full Load
 def ingest_table(mssql_query, postgres_table, columns, truncate=True):
@@ -80,7 +80,8 @@ def ingest_productcategory():
 with DAG(
     dag_id='bronze_product',
     start_date=datetime(2013, 1, 1),
-    schedule_interval=None,
+    schedule_interval=timedelta(seconds=30),
+    max_active_runs=1,
     catchup=False,
     tags=['bronze', 'product'],
 ) as dag:

@@ -16,9 +16,9 @@
 - [x] **Configurar Conexões:** Criar as *Connections* no Airflow para OLTP e DW.
 - [x] **Desenvolver a Carga Bronze (Raw):** Criar tasks que buscam dados do OLTP filtrando pela data (`ModifiedDate` / data de corte) e inserem na `bronze`.
 - [x] **Desenvolver a Carga Silver (Trusted):** Criar tasks para limpeza e padronização dos dados da `bronze` para a `silver`.
-- [ ] **Desenvolver a Carga Gold (Refined):** Criar tasks para processar a `silver` e popular Dimensões e Fato.
-- [ ] **Definir Dependências da DAG:** Configurar a ordem: `task_bronze >> task_silver >> task_gold_dim >> task_gold_fato`.
-- [ ] **Testar e Capturar Imagens:** Rodar a DAG com sucesso e tirar prints para o artigo.
+- [x] **Desenvolver a Carga Gold (Refined):** Criar tasks para processar a `silver` e popular Dimensões e Fato.
+- [x] **Definir Dependências da DAG:** Configurar a ordem: `task_bronze >> task_silver >> task_gold_dim >> task_gold_fato`.
+- [x] **Testar e Capturar Imagens:** Rodar a DAG com sucesso e tirar prints para o artigo.
 
 ## Fase 4: Validação e Indicadores
 - [x] **Desenvolver Scripts SQL (`indicadores.sql`):**
@@ -32,15 +32,15 @@
   - [x] Ticket Médio
   - [x] Quantidade de Itens Vendidos
   - [x] Clientes Ativos
-- [ ] **Validar Resultados:** Rodar queries na camada `gold` e validar a consistência dos dados.
+- [x] **Validar Resultados:** Rodar queries na camada `gold` e validar a consistência dos dados.
 
 ## Fase 5: Organização do GitHub
-- [ ] **Criar Repositório:** Iniciar um repositório público.
-- [ ] **Organizar Estrutura de Pastas:**
-  - [ ] `/dags/` (Código Python)
-  - [ ] `/sql/` (Scripts DDL e `indicadores.sql`)
-  - [ ] `/docs/` (Imagem do diagrama e dicionário de dados)
-- [ ] **Escrever o README.md:** Adicionar instruções de execução e arquitetura.
+- [x] **Criar Repositório:** Iniciar um repositório público.
+- [x] **Organizar Estrutura de Pastas:**
+  - [x] `/dags/` (Código Python)
+  - [x] `/sql/` (Scripts DDL e `indicadores.sql`)
+  - [x] `/docs/` (Imagem do diagrama e dicionário de dados)
+- [x] **Escrever o README.md:** Adicionar instruções de execução e arquitetura.
 
 ## Fase 6: Redação do Artigo Acadêmico (Padrão Unisales)
 - [ ] **Configuração Geral:** Adequar margens, fontes e espaçamentos (máximo de 10 páginas).
